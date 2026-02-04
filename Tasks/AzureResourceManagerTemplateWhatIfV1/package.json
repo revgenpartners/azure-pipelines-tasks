@@ -1,9 +1,9 @@
 {
-  "name": "AzureResourceManagerTemplateDeployment",
+  "name": "AzureResourceManagerTemplateWhatIf",
   "main": "main.js",
   "scripts": {
-    "build": "node ../../make.js build --task AzureResourceManagerTemplateDeploymentV3",
-    "serverBuild": "node ../../make.js serverBuild --task AzureResourceManagerTemplateDeploymentV3"
+    "build": "node ../../make.js build --task AzureResourceManagerTemplateWhatIfV1",
+    "serverBuild": "node ../../make.js serverBuild --task AzureResourceManagerTemplateWhatIfV1"
   },
   "dependencies": {
     "@types/node": "^24.10.0",

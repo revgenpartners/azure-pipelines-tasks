@@ -5,7 +5,6 @@ import { GraphManagementClient } from 'azure-pipelines-tasks-azure-arm-rest/azur
 
 export class TaskParameters {
 
-    public action: string;
     public resourceGroupName: string;
     public location: string;
     public csmFile: string;
@@ -18,16 +17,15 @@ export class TaskParameters {
     public subscriptionId: string;
     public endpointPortalUrl: string;
     public deploymentName: string;
-    public deploymentMode: string;
     public credentials: msRestAzure.ApplicationTokenCredentials;
     public graphCredentials: msRestAzure.ApplicationTokenCredentials;
-    public deploymentOutputs: string;
     public addSpnToEnvironment: boolean;
-    public useWithoutJSON: boolean;
     public connectedService: string;
     public deploymentScope: string;
     public managementGroupId: string;
     public authScheme: string;
+    public whatIfResultFormat: string;
+    public whatIfOutputVariable: string;
     
     private async getARMCredentials(connectedService: string): Promise<msRestAzure.ApplicationTokenCredentials> {
         var azureEndpoint = await new AzureRMEndpoint(connectedService).getEndpoint();
@@ -89,18 +87,10 @@ export class TaskParameters {
                 }
             }
 
-            this.action = tl.getInput("action");
-
             //Location
             this.location = tl.getInput("location");
-            if(!this.location && this.deploymentScope === "Resource Group" && this.action != "DeleteRG"){
+            if(!this.location){
                 throw new Error(tl.loc("LocationNotProvided"));
-            }
-
-            //Deployment mode
-            this.deploymentMode = tl.getInput("deploymentMode");
-            if(!!this.deploymentMode && this.deploymentMode === "Complete" && this.deploymentScope != "Resource Group"){
-                throw new Error(tl.loc("CompleteDeploymentModeNotSupported", this.deploymentScope));
             }
 
             this.templateLocation = tl.getInput("templateLocation");
@@ -117,9 +107,9 @@ export class TaskParameters {
             this.credentials = await this.getARMCredentials(this.connectedService);
             this.authScheme = tl.getEndpointAuthorizationScheme(this.connectedService, true);
             this.graphCredentials = await this.getGraphCredentials(this.connectedService);
-            this.deploymentOutputs = tl.getInput("deploymentOutputs");
             this.addSpnToEnvironment = tl.getBoolInput("addSpnToEnvironment", false);
-            this.useWithoutJSON = tl.getBoolInput("useWithoutJSON", false);
+            this.whatIfResultFormat = tl.getInput("whatIfResultFormat") || "ResourceIdOnly";
+            this.whatIfOutputVariable = tl.getInput("whatIfOutputVariable") || "WhatIfOutput";
 
             return this;
         } catch (error) {

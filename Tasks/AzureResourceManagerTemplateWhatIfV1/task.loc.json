@@ -1,52 +1,52 @@
 {
-  "id": "94A74903-F93F-4075-884F-DC11F34058B4",
-  "name": "AzureResourceManagerTemplateDeployment",
-  "friendlyName": "ms-resource:loc.friendlyName",
-  "description": "ms-resource:loc.description",
+  "id": "1D711FF7-E676-47E2-8B9E-FE311C131F9F",
+  "name": "AzureResourceManagerTemplateWhatIf",
+  "friendlyName": "ARM template what-if",
+  "description": "Run what-if analysis on an Azure Resource Manager (ARM) template to preview changes without deploying",
   "helpUrl": "https://docs.microsoft.com/azure/devops/pipelines/tasks/deploy/azure-resource-group-deployment",
-  "helpMarkDown": "ms-resource:loc.helpMarkDown",
+  "helpMarkDown": "[Learn more about this task](https://aka.ms/armtaskreadme)",
   "category": "Deploy",
-  "releaseNotes": "ms-resource:loc.releaseNotes",
+  "releaseNotes": "- Initial release of ARM template what-if task.",
   "visibility": [
     "Build",
     "Release"
   ],
   "author": "Microsoft Corporation",
   "version": {
-    "Major": 3,
-    "Minor": 269,
-    "Patch": 1
+    "Major": 1,
+    "Minor": 0,
+    "Patch": 0
   },
   "demands": [],
   "minimumAgentVersion": "2.119.1",
   "groups": [
     {
       "name": "AzureDetails",
-      "displayName": "ms-resource:loc.group.displayName.AzureDetails",
+      "displayName": "Azure Details",
       "isExpanded": true
     },
     {
       "name": "Template",
-      "displayName": "ms-resource:loc.group.displayName.Template",
+      "displayName": "Template",
       "isExpanded": true,
-      "visibleRule": "action = Create Or Update Resource Group || deploymentScope != Resource Group"
+      "visibleRule": "deploymentScope != Resource Group"
     },
     {
       "name": "Advanced",
-      "displayName": "ms-resource:loc.group.displayName.Advanced",
+      "displayName": "Advanced",
       "isExpanded": true,
-      "visibleRule": "action = Create Or Update Resource Group || deploymentScope != Resource Group"
+      "visibleRule": "deploymentScope != Resource Group"
     }
   ],
   "inputs": [
     {
       "name": "deploymentScope",
       "type": "pickList",
-      "label": "ms-resource:loc.input.label.deploymentScope",
+      "label": "Deployment scope",
       "defaultValue": "Resource Group",
       "required": "true",
       "groupName": "AzureDetails",
-      "helpMarkDown": "ms-resource:loc.input.help.deploymentScope",
+      "helpMarkDown": "Deployment scope of the deployment. To know more abour deployment scopes, refer this [link](https://docs.microsoft.com/bs-latn-ba/Azure/azure-resource-manager/resource-group-template-deploy-rest#deployment-scope)",
       "options": {
         "Management Group": "Management Group",
         "Subscription": "Subscription",
@@ -59,11 +59,11 @@
         "azureResourceManagerConnection"
       ],
       "type": "connectedService:AzureRM",
-      "label": "ms-resource:loc.input.label.ConnectedServiceName",
+      "label": "Azure Resource Manager connection",
       "defaultValue": "",
       "required": true,
       "groupName": "AzureDetails",
-      "helpMarkDown": "ms-resource:loc.input.help.ConnectedServiceName",
+      "helpMarkDown": "Select the Azure Resource Manager service connection having access to the selected deployment scope.",
       "properties": {
         "EndpointFilterRule": "ScopeLevel >= deploymentScope"
       }
@@ -74,36 +74,22 @@
         "subscriptionId"
       ],
       "type": "pickList",
-      "label": "ms-resource:loc.input.label.subscriptionName",
+      "label": "Subscription",
       "required": true,
       "groupName": "AzureDetails",
-      "helpMarkDown": "ms-resource:loc.input.help.subscriptionName",
+      "helpMarkDown": "Select the Azure subscription",
       "properties": {
         "EditableOptions": "True"
       },
       "visibleRule": "deploymentScope != Management Group"
     },
     {
-      "name": "action",
-      "type": "pickList",
-      "label": "ms-resource:loc.input.label.action",
-      "defaultValue": "Create Or Update Resource Group",
-      "required": true,
-      "groupName": "AzureDetails",
-      "helpMarkDown": "ms-resource:loc.input.help.action",
-      "options": {
-        "Create Or Update Resource Group": "Create or update resource group",
-        "DeleteRG": "Delete resource group"
-      },
-      "visibleRule": "deploymentScope = Resource Group"
-    },
-    {
       "name": "resourceGroupName",
       "type": "pickList",
-      "label": "ms-resource:loc.input.label.resourceGroupName",
+      "label": "Resource group",
       "required": true,
       "groupName": "AzureDetails",
-      "helpMarkDown": "ms-resource:loc.input.help.resourceGroupName",
+      "helpMarkDown": "Provide the name of a resource group.",
       "properties": {
         "EditableOptions": "True"
       },
@@ -112,9 +98,9 @@
     {
       "name": "location",
       "type": "pickList",
-      "label": "ms-resource:loc.input.label.location",
+      "label": "Location",
       "required": true,
-      "helpMarkDown": "ms-resource:loc.input.help.location",
+      "helpMarkDown": "For Resource Group deployment scope: Location for the resource group if it needs to be created. If the resource group already exists in the subscription, then this value will be ignored.\n For other deployment scope: Location to store what-if metadata.",
       "groupName": "AzureDetails",
       "properties": {
         "EditableOptions": "True"
@@ -124,7 +110,7 @@
     {
       "name": "templateLocation",
       "type": "pickList",
-      "label": "ms-resource:loc.input.label.templateLocation",
+      "label": "Template location",
       "required": true,
       "defaultValue": "Linked artifact",
       "groupName": "Template",
@@ -136,103 +122,94 @@
     {
       "name": "csmFileLink",
       "type": "string",
-      "label": "ms-resource:loc.input.label.csmFileLink",
+      "label": "Template link",
       "defaultValue": "",
       "required": true,
       "groupName": "Template",
-      "helpMarkDown": "ms-resource:loc.input.help.csmFileLink",
+      "helpMarkDown": "Specify the URL of the template file. Example: [https://raw.githubusercontent.com/Azure/...](https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/101-vm-simple-windows/azuredeploy.json) \n\nTo deploy a template stored in a private storage account, retrieve and include the shared access signature (SAS) token in the URL of the template. Example: `<blob_storage_url>/template.json?<SAStoken>` To upload a template file (or a linked template) to a storage account and generate a SAS token, you could use [Azure file copy](https://aka.ms/azurefilecopyreadme) task or follow the steps using [PowerShell](https://go.microsoft.com/fwlink/?linkid=838080) or [Azure CLI](https://go.microsoft.com/fwlink/?linkid=836911).\n\nTo  view the template parameters in a grid, click on “…” next to Override template parameters text box. This feature requires that CORS rules are enabled at the source. If templates are in Azure storage blob, refer to [this](https://docs.microsoft.com/en-us/rest/api/storageservices/fileservices/Cross-Origin-Resource-Sharing--CORS--Support-for-the-Azure-Storage-Services?redirectedfrom=MSDN#understanding-cors-requests) to enable CORS.",
       "visibleRule": "templateLocation = URL of the file"
     },
     {
       "name": "csmParametersFileLink",
       "type": "string",
-      "label": "ms-resource:loc.input.label.csmParametersFileLink",
+      "label": "Template parameters link",
       "defaultValue": "",
       "required": false,
       "groupName": "Template",
-      "helpMarkDown": "ms-resource:loc.input.help.csmParametersFileLink",
+      "helpMarkDown": "Specify the URL of the parameters file. Example: [https://raw.githubusercontent.com/Azure/...](https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/101-vm-simple-windows/azuredeploy.parameters.json) \n\nTo use a file stored in a private storage account, retrieve and include the shared access signature (SAS) token in the URL of the template. Example: `<blob_storage_url>/template.json?<SAStoken>` To upload a parameters file to a storage account and generate a SAS token, you could use [Azure file copy](https://aka.ms/azurefilecopyreadme) task or follow the steps using [PowerShell](https://go.microsoft.com/fwlink/?linkid=838080) or [Azure CLI](https://go.microsoft.com/fwlink/?linkid=836911). \n\nTo  view the template parameters in a grid, click on “…” next to Override template parameters text box. This feature requires that CORS rules are enabled at the source. If templates are in Azure storage blob, refer to [this](https://docs.microsoft.com/en-us/rest/api/storageservices/fileservices/Cross-Origin-Resource-Sharing--CORS--Support-for-the-Azure-Storage-Services?redirectedfrom=MSDN#understanding-cors-requests) to enable CORS.",
       "visibleRule": " templateLocation = URL of the file"
     },
     {
       "name": "csmFile",
       "type": "filePath",
-      "label": "ms-resource:loc.input.label.csmFile",
+      "label": "Template",
       "defaultValue": "",
       "required": true,
       "groupName": "Template",
       "visibleRule": " templateLocation = Linked artifact",
-      "helpMarkDown": "ms-resource:loc.input.help.csmFile"
+      "helpMarkDown": "Specify the path or a pattern pointing to the Azure Resource Manager template. For more information about the templates see https://aka.ms/azuretemplates. To get started immediately use template https://aka.ms/sampletemplate. 'Linked artifact' also has support for Bicep files when the Azure CLI version > 2.20.0"
     },
     {
       "name": "csmParametersFile",
       "type": "filePath",
-      "label": "ms-resource:loc.input.label.csmParametersFile",
+      "label": "Template parameters",
       "defaultValue": "",
       "required": false,
       "groupName": "Template",
-      "helpMarkDown": "ms-resource:loc.input.help.csmParametersFile",
+      "helpMarkDown": "Specify the path or a pattern pointing for the parameters file for the Azure Resource Manager template. 'Linked artifact' also has support for Bicep files when the Azure CLI version > 2.20.0",
       "visibleRule": " templateLocation = Linked artifact"
     },
     {
       "name": "overrideParameters",
       "type": "multiLine",
-      "label": "ms-resource:loc.input.label.overrideParameters",
+      "label": "Override template parameters",
       "defaultValue": "",
       "required": false,
       "groupName": "Template",
-      "helpMarkDown": "ms-resource:loc.input.help.overrideParameters",
+      "helpMarkDown": "To view the template parameters in a grid, click on “…” next to Override Parameters textbox. This feature requires that CORS rules are enabled at the source. If templates are in Azure storage blob, refer to [this](https://docs.microsoft.com/en-us/rest/api/storageservices/fileservices/Cross-Origin-Resource-Sharing--CORS--Support-for-the-Azure-Storage-Services?redirectedfrom=MSDN#understanding-cors-requests) to enable CORS. Or type the template parameters to override in the textbox. Example, <br>–storageName fabrikam –adminUsername $(vmusername) -adminPassword $(password) –azureKeyVaultName $(fabrikamFibre).<br>If the parameter value you're using has multiple words, enclose them in quotes, even if you're passing them using variables. For example, -name \"parameter value\" -name2 \"$(var)\"<br>To override object type parameters use stringified JSON objects. For example, -options [\"option1\"] -map {\"key1\": \"value1\" }. ",
       "properties": {
         "editorExtension": "ms.vss-services-azure.azurerg-parameters-grid"
       }
     },
     {
-      "name": "deploymentMode",
+      "name": "whatIfResultFormat",
       "type": "pickList",
-      "label": "ms-resource:loc.input.label.deploymentMode",
-      "defaultValue": "Incremental",
-      "required": true,
-      "groupName": "Template",
-      "helpMarkDown": "ms-resource:loc.input.help.deploymentMode",
+      "label": "What-if result format",
+      "defaultValue": "ResourceIdOnly",
+      "required": false,
+      "groupName": "Advanced",
+      "helpMarkDown": "The format of the what-if result. ResourceIdOnly shows only resource IDs. FullResourcePayloads shows full resource payloads.",
       "options": {
-        "Incremental": "Incremental",
-        "Complete": "Complete",
-        "Validation": "Validation only"
+        "ResourceIdOnly": "ResourceIdOnly",
+        "FullResourcePayloads": "FullResourcePayloads"
       }
+    },
+    {
+      "name": "whatIfOutputVariable",
+      "type": "string",
+      "label": "What-if output variable",
+      "defaultValue": "WhatIfOutput",
+      "required": false,
+      "groupName": "Advanced",
+      "helpMarkDown": "Name prefix for output variables. The task will create variables: $(prefix).CreatedCount, $(prefix).ModifiedCount, $(prefix).DeletedCount, $(prefix).NoChangeCount, and $(prefix).FullOutput"
     },
     {
       "name": "deploymentName",
       "type": "string",
-      "label": "ms-resource:loc.input.label.deploymentName",
+      "label": "What-if operation name",
       "defaultValue": "",
       "required": false,
       "groupName": "Advanced",
-      "helpMarkDown": "ms-resource:loc.input.help.deploymentName"
+      "helpMarkDown": "Specifies the name of the what-if operation."
     },
     {
-      "name": "deploymentOutputs",
-      "type": "string",
-      "label": "ms-resource:loc.input.label.deploymentOutputs",
-      "required": false,
-      "defaultValue": "",
-      "groupName": "Advanced",
-      "helpMarkDown": "ms-resource:loc.input.help.deploymentOutputs"
-    },
-    {
+
       "name": "addSpnToEnvironment",
       "type": "boolean",
-      "label": "ms-resource:loc.input.label.addSpnToEnvironment",
+      "label": "Access service principal details in override parameters",
       "defaultValue": "false",
       "required": false,
-      "helpMarkDown": "ms-resource:loc.input.help.addSpnToEnvironment",
-      "groupName": "Advanced"
-    },
-    {
-      "name": "useWithoutJSON",
-      "type": "boolean",
-      "label": "ms-resource:loc.input.label.useWithoutJSON",
-      "defaultValue": "false",
-      "required": false,
-      "helpMarkDown": "ms-resource:loc.input.help.useWithoutJSON",
+      "helpMarkDown": "Adds service principal id and key of the Azure endpoint you chose to the script's execution environment. You can use these variables: `$servicePrincipalId` and `$servicePrincipalKey` in your override parameters like `-key $servicePrincipalKey`",
       "groupName": "Advanced"
     }
   ],
@@ -265,7 +242,7 @@
       }
     }
   ],
-  "instanceNameFormat": "ms-resource:loc.instanceNameFormat",
+  "instanceNameFormat": "ARM Template what-if: $(deploymentScope) scope",
   "execution": {
     "Node16": {
       "target": "main.js",
@@ -284,68 +261,72 @@
     }
   },
   "messages": {
-    "CheckResourceGroupExistence": "ms-resource:loc.messages.CheckResourceGroupExistence",
-    "ResourceGroupStatusFetchFailed": "ms-resource:loc.messages.ResourceGroupStatusFetchFailed",
-    "ResourceGroupStatus": "ms-resource:loc.messages.ResourceGroupStatus",
-    "ResourceGroupCreationFailed": "ms-resource:loc.messages.ResourceGroupCreationFailed",
-    "CreatingNewRG": "ms-resource:loc.messages.CreatingNewRG",
-    "CreatedRG": "ms-resource:loc.messages.CreatedRG",
-    "CreatingTemplateDeployment": "ms-resource:loc.messages.CreatingTemplateDeployment",
-    "TemplateParsingFailed": "ms-resource:loc.messages.TemplateParsingFailed",
-    "FileFetchFailed": "ms-resource:loc.messages.FileFetchFailed",
-    "ParametersFileParsingFailed": "ms-resource:loc.messages.ParametersFileParsingFailed",
-    "StartingDeployment": "ms-resource:loc.messages.StartingDeployment",
-    "CreateTemplateDeploymentSucceeded": "ms-resource:loc.messages.CreateTemplateDeploymentSucceeded",
-    "CreateTemplateDeploymentFailed": "ms-resource:loc.messages.CreateTemplateDeploymentFailed",
-    "ErrorsInYourDeployment": "ms-resource:loc.messages.ErrorsInYourDeployment",
-    "Details": "ms-resource:loc.messages.Details",
-    "ErrorType": "ms-resource:loc.messages.ErrorType",
-    "PolicyDefinitionName": "ms-resource:loc.messages.PolicyDefinitionName",
-    "PolicyAssignmentName": "ms-resource:loc.messages.PolicyAssignmentName",
-    "StartingValidation": "ms-resource:loc.messages.StartingValidation",
-    "ValidDeployment": "ms-resource:loc.messages.ValidDeployment",
-    "CreateTemplateDeploymentValidationFailed": "ms-resource:loc.messages.CreateTemplateDeploymentValidationFailed",
-    "DeletingResourceGroup": "ms-resource:loc.messages.DeletingResourceGroup",
-    "CouldNotDeletedResourceGroup": "ms-resource:loc.messages.CouldNotDeletedResourceGroup",
-    "DeletedResourceGroup": "ms-resource:loc.messages.DeletedResourceGroup",
-    "InvalidAction": "ms-resource:loc.messages.InvalidAction",
-    "ARGD_ConstructorFailed": "ms-resource:loc.messages.ARGD_ConstructorFailed",
-    "InvalidTemplateLocation": "ms-resource:loc.messages.InvalidTemplateLocation",
-    "EncodingNotSupported": "ms-resource:loc.messages.EncodingNotSupported",
-    "CouldNotDetectEncoding": "ms-resource:loc.messages.CouldNotDetectEncoding",
-    "DetectedFileEncoding": "ms-resource:loc.messages.DetectedFileEncoding",
-    "ErrorWhileParsingParameter": "ms-resource:loc.messages.ErrorWhileParsingParameter",
-    "TemplateFilePatternMatchingMoreThanOneFile": "ms-resource:loc.messages.TemplateFilePatternMatchingMoreThanOneFile",
-    "TemplateParameterFilePatternMatchingMoreThanOneFile": "ms-resource:loc.messages.TemplateParameterFilePatternMatchingMoreThanOneFile",
-    "TemplateFilePatternMatchingNoFile": "ms-resource:loc.messages.TemplateFilePatternMatchingNoFile",
-    "TemplateParameterFilePatternMatchingNoFile": "ms-resource:loc.messages.TemplateParameterFilePatternMatchingNoFile",
-    "ParametersPatternMatchesADirectoryInsteadOfAFile": "ms-resource:loc.messages.ParametersPatternMatchesADirectoryInsteadOfAFile",
-    "CsmFilePatternMatchesADirectoryInsteadOfAFile": "ms-resource:loc.messages.CsmFilePatternMatchesADirectoryInsteadOfAFile",
-    "AddedOutputVariable": "ms-resource:loc.messages.AddedOutputVariable",
-    "UnableToReadResponseBody": "ms-resource:loc.messages.UnableToReadResponseBody",
-    "MoreInformationOnAzurePortal": "ms-resource:loc.messages.MoreInformationOnAzurePortal",
-    "LogDeploymentName": "ms-resource:loc.messages.LogDeploymentName",
-    "ResourceGroupNameNotProvided": "ms-resource:loc.messages.ResourceGroupNameNotProvided",
-    "LocationNotProvided": "ms-resource:loc.messages.LocationNotProvided",
-    "ARMServiceConnectionScope": "ms-resource:loc.messages.ARMServiceConnectionScope",
-    "ServicePrincipalRoleAssignmentDetails": "ms-resource:loc.messages.ServicePrincipalRoleAssignmentDetails",
-    "ServicePrincipalFetchFailed": "ms-resource:loc.messages.ServicePrincipalFetchFailed",
-    "FindMoreDeploymentDetailsAzurePortal": "ms-resource:loc.messages.FindMoreDeploymentDetailsAzurePortal",
-    "ManagedServiceIdentityDetails": "ms-resource:loc.messages.ManagedServiceIdentityDetails",
-    "CompleteDeploymentModeNotSupported": "ms-resource:loc.messages.CompleteDeploymentModeNotSupported",
-    "TemplateValidationFailure": "ms-resource:loc.messages.TemplateValidationFailure",
-    "TroubleshootingGuide": "ms-resource:loc.messages.TroubleshootingGuide",
-    "IncompatibleAzureCLIVersion": "ms-resource:loc.messages.IncompatibleAzureCLIVersion",
-    "AzureCLINotFound": "ms-resource:loc.messages.AzureCLINotFound",
-    "FailedToFetchAzureCLIVersion": "ms-resource:loc.messages.FailedToFetchAzureCLIVersion",
-    "BicepBuildFailed": "ms-resource:loc.messages.BicepBuildFailed",
-    "BicepFileCleanupFailed": "ms-resource:loc.messages.BicepFileCleanupFailed",
-    "LoginFailed": "ms-resource:loc.messages.LoginFailed",
-    "MSILoginFailed": "ms-resource:loc.messages.MSILoginFailed",
-    "AuthSchemeNotSupported": "ms-resource:loc.messages.AuthSchemeNotSupported",
-    "ErrorInSettingUpSubscription": "ms-resource:loc.messages.ErrorInSettingUpSubscription",
-    "BicepParamBuildFailed": "ms-resource:loc.messages.BicepParamBuildFailed",
-    "IncompatibleAzureCLIVersionBicepParam": "ms-resource:loc.messages.IncompatibleAzureCLIVersionBicepParam",
-    "ErrorWhileOverrideParameterUndefined": "ms-resource:loc.messages.ErrorWhileOverrideParameterUndefined"
+    "CheckResourceGroupExistence": "Checking if the following resource group exists: %s.",
+    "ResourceGroupStatusFetchFailed": "Failed to check the resource group status. Error: %s.",
+    "ResourceGroupStatus": "Resource group exists: %s.",
+    "ResourceGroupCreationFailed": "Failed to create the resource group. Error: %s",
+    "CreatingNewRG": "Creating resource Group: %s",
+    "CreatedRG": "Resource Group created successfully.",
+    "CreatingTemplateDeployment": "Creating deployment parameters.",
+    "TemplateParsingFailed": "Ensure the Template file ( '%s' ) is valid. Task failed while parsing with following error: %s",
+    "FileFetchFailed": "Failed to download the file. URL: '%s'. Error: %s",
+    "ParametersFileParsingFailed": "Ensure the Parameters file ( '%s' ) is valid. Task failed while parsing with following error: %s",
+    "StartingDeployment": "Starting Deployment.",
+    "CreateTemplateDeploymentSucceeded": "Successfully deployed the template.",
+    "CreateTemplateDeploymentFailed": "Task failed while creating or updating the template deployment.",
+    "ErrorsInYourDeployment": "There were errors in your deployment. Error code: %s.",
+    "Details": "Details:",
+    "ErrorType": "Error Type:",
+    "PolicyDefinitionName": "Policy Definition Name :",
+    "PolicyAssignmentName": "Policy Assignment Name :",
+    "StartingValidation": "Starting template validation.",
+    "ValidDeployment": "Template deployment validation was completed successfully.",
+    "CreateTemplateDeploymentValidationFailed": "Template validation failed. Error: %s.",
+    "DeletingResourceGroup": "Deleting resource group: %s",
+    "CouldNotDeletedResourceGroup": "Could not delete resource group: '%s'. Operation failed with error: %s",
+    "DeletedResourceGroup": "Deleted resource group: %s",
+    "InvalidAction": "This action is not defined. Check with the task author.",
+    "ARGD_ConstructorFailed": "Task failed while initializing. Error: %s",
+    "InvalidTemplateLocation": "The template location supplied is invalid. Task only supports 'Linked artifact' or 'URL of the file'",
+    "EncodingNotSupported": "Encoding of the file '%s' is '%s' which is not supported. Supported file encodings are ['utf-8', 'utf-16le']",
+    "CouldNotDetectEncoding": "Could not detect encoding of file '%s'",
+    "DetectedFileEncoding": "The detected encoding for file '%s' is '%s'",
+    "ErrorWhileParsingParameter": "There was an error while overriding '%s' parameter because of '%s', make sure it follows JavaScript Object Notation (JSON)",
+    "TemplateFilePatternMatchingMoreThanOneFile": "Found multiple files matching template file pattern: %s",
+    "TemplateParameterFilePatternMatchingMoreThanOneFile": "Found multiple files matching template parameters file pattern: %s",
+    "TemplateFilePatternMatchingNoFile": "Could not find any file matching the template file pattern",
+    "TemplateParameterFilePatternMatchingNoFile": "Could not find any file matching the template file pattern",
+    "ParametersPatternMatchesADirectoryInsteadOfAFile": "Parameters file pattern matches a directory instead of a file.",
+    "CsmFilePatternMatchesADirectoryInsteadOfAFile": "Template file pattern matches a directory instead of a file: %s",
+    "AddedOutputVariable": "Updated output variable '%s', which contains the outputs section of the current deployment object in string format.",
+    "UnableToReadResponseBody": "Unable to read response body. Error: %s",
+    "MoreInformationOnAzurePortal": "More information on Azure Portal",
+    "LogDeploymentName": "Deployment name is %s",
+    "ResourceGroupNameNotProvided": "Resource Group name should be provided",
+    "LocationNotProvided": "Location is required for deployment",
+    "ARMServiceConnectionScope": "ARM Service Connection deployment scope - %s",
+    "ServicePrincipalRoleAssignmentDetails": "Please make sure the Service Principal with name %s is assigned the right roles for the entity %s. Follow the link for more details: https://docs.microsoft.com/en-us/azure/role-based-access-control/role-assignments-portal",
+    "ServicePrincipalFetchFailed": "Error while fetching Service Principal details: %s",
+    "FindMoreDeploymentDetailsAzurePortal": "Task successfully created an Azure Resource Manager deployment, but the deployment failed. Please see more detailed Azure resource manager deployment logs at: (Please Copy-Paste the link) %s",
+    "ManagedServiceIdentityDetails": "Please make sure the Managed Service Identity used for deployment is assigned the right roles for the Resource Group %s. Follow the link for more details: https://docs.microsoft.com/en-us/azure/active-directory/managed-identities-azure-resources/howto-assign-access-portal",
+    "CompleteDeploymentModeNotSupported": "Deployment mode 'Complete' is not supported for deployment at '%s' scope",
+    "TemplateValidationFailure": "Validation errors were found in the Azure Resource Manager template. This can potentially cause template deployment to fail. %s. Please follow https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/template-syntax",
+    "TroubleshootingGuide": "Check out the troubleshooting guide to see if your issue is addressed: https://docs.microsoft.com/en-us/azure/devops/pipelines/tasks/deploy/azure-resource-group-deployment?view=azure-devops#troubleshooting",
+    "IncompatibleAzureCLIVersion": "Azure CLI version should be >= 2.20.0",
+    "AzureCLINotFound": "Azure CLI not found on the agent.",
+    "FailedToFetchAzureCLIVersion": "Failed to fetch az cli version from agent. Error: %s",
+    "BicepBuildFailed": "\"az bicep build\" failed. Error: %s",
+    "BicepFileCleanupFailed": "Failed to delete Bicep file. Error: %s",
+    "LoginFailed": "Azure login failed: %s",
+    "MSILoginFailed": "Azure login failed using Managed Service Identity: %s",
+    "AuthSchemeNotSupported": "Auth Scheme %s is not supported",
+    "ErrorInSettingUpSubscription": "Error in setting up subscription: %s",
+    "BicepParamBuildFailed": "\"az bicep build-param\" failed. Error: %s",
+    "IncompatibleAzureCLIVersionBicepParam": "Azure CLI version should be >= 2.47.0 to use .bicepparam file",
+    "ErrorWhileOverrideParameterUndefined": "The provided metadata file '%s'  is missing metadata of parameter '%s'",
+    "StartingWhatIf": "Starting what-if analysis.",
+    "WhatIfSucceeded": "What-if analysis completed successfully.",
+    "WhatIfFailed": "What-if analysis failed.",
+    "WhatIfVariablesSet": "What-if result variables set with prefix: %s"
   }
 }

@@ -20,6 +20,12 @@ export class ResourceGroup extends DeploymentScopeBase {
         utils.deleteGeneratedFiles()
     }
 
+    public async whatIf(): Promise<void> {
+        await this.createResourceGroupIfRequired();
+        await this.performWhatIf();
+        utils.deleteGeneratedFiles()
+    }
+
     public deleteResourceGroup(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             console.log(tl.loc("DeletingResourceGroup", this.taskParameters.resourceGroupName));

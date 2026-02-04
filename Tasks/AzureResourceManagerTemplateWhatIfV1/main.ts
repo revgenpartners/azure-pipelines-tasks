@@ -16,10 +16,9 @@ function run(): Promise<void> {
 
         //Telemetry
         var deploymentScopeTelemetry = {
-            deploymentScope: taskParameters.deploymentScope,
-            deploymentMode: taskParameters.deploymentMode
+            deploymentScope: taskParameters.deploymentScope
         };
-        console.log("##vso[telemetry.publish area=TaskDeploymentMethod;feature=AzureResourceManagerTemplateDeployment]" + JSON.stringify(deploymentScopeTelemetry));
+        console.log("##vso[telemetry.publish area=TaskDeploymentMethod;feature=AzureResourceManagerTemplateWhatIf]" + JSON.stringify(deploymentScopeTelemetry));
 
         if(taskParameters.deploymentScope === "Management Group"){
             var deploymentParameters = new DeploymentParameters({}, taskParameters.location);
@@ -29,7 +28,7 @@ function run(): Promise<void> {
                     taskParameters.managementGroupId),
                 taskParameters,
                 deploymentParameters);
-            return managementGroupOperationsController.deploy();
+            return managementGroupOperationsController.whatIf();
         }
         else if(taskParameters.deploymentScope === "Subscription") {
             var deploymentParameters = new DeploymentParameters({}, taskParameters.location);
@@ -39,7 +38,7 @@ function run(): Promise<void> {
                     taskParameters.subscriptionId),
                 taskParameters,
                 deploymentParameters);
-            return subscriptionOperationsController.deploy();
+            return subscriptionOperationsController.whatIf();
         }
         var resourceGroupOperationsController = new resourceGroup.ResourceGroup(
             new armResource.ResourceManagementClient(
@@ -47,14 +46,7 @@ function run(): Promise<void> {
                 taskParameters.resourceGroupName,
                 taskParameters.subscriptionId),
             taskParameters);
-        switch (taskParameters.action) {
-            case "Create Or Update Resource Group":
-                return resourceGroupOperationsController.deploy();
-            case "DeleteRG":
-                return resourceGroupOperationsController.deleteResourceGroup();
-            default:
-                throw tl.loc("InvalidAction", taskParameters.action);
-        }
+        return resourceGroupOperationsController.whatIf();
     });
 }
 

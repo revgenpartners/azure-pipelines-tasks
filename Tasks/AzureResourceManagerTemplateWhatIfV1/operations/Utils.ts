@@ -198,7 +198,7 @@ class Utils {
             deploymentParameters.properties["parameters"] = parameters;
         }
 
-        deploymentParameters.updateCommonProperties(taskParameters.deploymentMode);
+        deploymentParameters.updateCommonProperties("Incremental");
         return deploymentParameters;
     }
 
@@ -288,7 +288,7 @@ class Utils {
             template: template,
             parameters: parameters
         });
-        deploymentParameters.updateCommonProperties(taskParameters.deploymentMode);
+        deploymentParameters.updateCommonProperties("Incremental");
         return deploymentParameters;
     }
 

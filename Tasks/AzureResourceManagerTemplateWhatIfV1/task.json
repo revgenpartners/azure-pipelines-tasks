@@ -1,21 +1,21 @@
 {
-  "id": "94A74903-F93F-4075-884F-DC11F34058B4",
-  "name": "AzureResourceManagerTemplateDeployment",
-  "friendlyName": "ARM template deployment",
-  "description": "Deploy an Azure Resource Manager (ARM) template to all the deployment scopes",
+  "id": "1D711FF7-E676-47E2-8B9E-FE311C131F9F",
+  "name": "AzureResourceManagerTemplateWhatIf",
+  "friendlyName": "ARM template what-if",
+  "description": "Run what-if analysis on an Azure Resource Manager (ARM) template to preview changes without deploying",
   "helpUrl": "https://docs.microsoft.com/azure/devops/pipelines/tasks/deploy/azure-resource-group-deployment",
   "helpMarkDown": "[Learn more about this task](https://aka.ms/armtaskreadme)",
   "category": "Deploy",
-  "releaseNotes": "- Added support for bicepparam.",
+  "releaseNotes": "- Initial release of ARM template what-if task.",
   "visibility": [
     "Build",
     "Release"
   ],
   "author": "Microsoft Corporation",
   "version": {
-    "Major": 3,
-    "Minor": 269,
-    "Patch": 1
+    "Major": 1,
+    "Minor": 0,
+    "Patch": 0
   },
   "demands": [],
   "minimumAgentVersion": "2.119.1",
@@ -29,13 +29,13 @@
       "name": "Template",
       "displayName": "Template",
       "isExpanded": true,
-      "visibleRule": "action = Create Or Update Resource Group || deploymentScope != Resource Group"
+      "visibleRule": "deploymentScope != Resource Group"
     },
     {
       "name": "Advanced",
       "displayName": "Advanced",
       "isExpanded": true,
-      "visibleRule": "action = Create Or Update Resource Group || deploymentScope != Resource Group"
+      "visibleRule": "deploymentScope != Resource Group"
     }
   ],
   "inputs": [
@@ -84,20 +84,6 @@
       "visibleRule": "deploymentScope != Management Group"
     },
     {
-      "name": "action",
-      "type": "pickList",
-      "label": "Action",
-      "defaultValue": "Create Or Update Resource Group",
-      "required": true,
-      "groupName": "AzureDetails",
-      "helpMarkDown": "Action to be performed on the Azure resources or resource group.",
-      "options": {
-        "Create Or Update Resource Group": "Create or update resource group",
-        "DeleteRG": "Delete resource group"
-      },
-      "visibleRule": "deploymentScope = Resource Group"
-    },
-    {
       "name": "resourceGroupName",
       "type": "pickList",
       "label": "Resource group",
@@ -114,7 +100,7 @@
       "type": "pickList",
       "label": "Location",
       "required": true,
-      "helpMarkDown": "For Resource Group deployment scope: Location for deploying the resource group. If the resource group already exists in the subscription, then this value will be ignored.\n For other deployment scope: Location to store deployment metadata.",
+      "helpMarkDown": "For Resource Group deployment scope: Location for the resource group if it needs to be created. If the resource group already exists in the subscription, then this value will be ignored.\n For other deployment scope: Location to store what-if metadata.",
       "groupName": "AzureDetails",
       "properties": {
         "EditableOptions": "True"
@@ -186,53 +172,44 @@
       }
     },
     {
-      "name": "deploymentMode",
+      "name": "whatIfResultFormat",
       "type": "pickList",
-      "label": "Deployment mode",
-      "defaultValue": "Incremental",
-      "required": true,
-      "groupName": "Template",
-      "helpMarkDown": "Refer to [this](https://docs.microsoft.com/en-us/azure/azure-resource-manager/deployment-modes) for more details. \n\n Incremental mode handles deployments as incremental updates to the resource group. It leaves unchanged resources that exist in the resource group but are not specified in the template. \n\n Complete mode deletes resources that are not in your template. Complete mode takes relatively more time than incremental mode. If the task times out, consider increasing the timeout, or changing the mode to 'Incremental'. \n **[Warning] Complete mode will delete all the existing resources in the resource group that are not specified in the template. Do review if the resource group you're deploying to doesn't contain any necessary resources that are not specified in the template.** \n\n Validate mode enables you to find problems with the template before creating actual resources. Validate mode enables you to find problems with the template before creating actual resources. Please note that this mode will anyways create a resource group even if it does not deploy any resource.\n\n By default, Incremental mode is used.",
+      "label": "What-if result format",
+      "defaultValue": "ResourceIdOnly",
+      "required": false,
+      "groupName": "Advanced",
+      "helpMarkDown": "The format of the what-if result. ResourceIdOnly shows only resource IDs. FullResourcePayloads shows full resource payloads.",
       "options": {
-        "Incremental": "Incremental",
-        "Complete": "Complete",
-        "Validation": "Validation only"
+        "ResourceIdOnly": "ResourceIdOnly",
+        "FullResourcePayloads": "FullResourcePayloads"
       }
+    },
+    {
+      "name": "whatIfOutputVariable",
+      "type": "string",
+      "label": "What-if output variable",
+      "defaultValue": "WhatIfOutput",
+      "required": false,
+      "groupName": "Advanced",
+      "helpMarkDown": "Name prefix for output variables. The task will create variables: $(prefix).CreatedCount, $(prefix).ModifiedCount, $(prefix).DeletedCount, $(prefix).NoChangeCount, and $(prefix).FullOutput"
     },
     {
       "name": "deploymentName",
       "type": "string",
-      "label": "Deployment name",
+      "label": "What-if operation name",
       "defaultValue": "",
       "required": false,
       "groupName": "Advanced",
-      "helpMarkDown": "Specifies the name of the resource group deployment to create."
+      "helpMarkDown": "Specifies the name of the what-if operation."
     },
     {
-      "name": "deploymentOutputs",
-      "type": "string",
-      "label": "Deployment outputs",
-      "required": false,
-      "defaultValue": "",
-      "groupName": "Advanced",
-      "helpMarkDown": "Provide a name for the variable for the output variable which will contain the outputs section of the current deployment object in string format. You can use the “ConvertFrom-Json” PowerShell cmdlet to parse the JSON object and access the individual output values. For more details refer to [this](https://github.com/microsoft/azure-pipelines-tasks/tree/master/Tasks/AzureResourceManagerTemplateDeploymentV3#deployment-outputs)"
-    },
-    {
+
       "name": "addSpnToEnvironment",
       "type": "boolean",
       "label": "Access service principal details in override parameters",
       "defaultValue": "false",
       "required": false,
       "helpMarkDown": "Adds service principal id and key of the Azure endpoint you chose to the script's execution environment. You can use these variables: `$servicePrincipalId` and `$servicePrincipalKey` in your override parameters like `-key $servicePrincipalKey`",
-      "groupName": "Advanced"
-    },
-    {
-      "name": "useWithoutJSON",
-      "type": "boolean",
-      "label": "Use individual output values without JSON.Stringify applied",
-      "defaultValue": "false",
-      "required": false,
-      "helpMarkDown": "Individual output values are being converted via JSON.Stringify by default. If you want to use the output values as it is without converting them via JSON.Stringify, enable this option. For more details refer to [this](https://github.com/microsoft/azure-pipelines-tasks/tree/master/Tasks/AzureResourceManagerTemplateDeploymentV3#deployment-outputs)",
       "groupName": "Advanced"
     }
   ],
@@ -265,7 +242,7 @@
       }
     }
   ],
-  "instanceNameFormat": "ARM Template deployment: $(deploymentScope) scope",
+  "instanceNameFormat": "ARM Template what-if: $(deploymentScope) scope",
   "execution": {
     "Node16": {
       "target": "main.js",
@@ -346,6 +323,10 @@
     "ErrorInSettingUpSubscription": "Error in setting up subscription: %s",
     "BicepParamBuildFailed": "\"az bicep build-param\" failed. Error: %s",
     "IncompatibleAzureCLIVersionBicepParam": "Azure CLI version should be >= 2.47.0 to use .bicepparam file",
-    "ErrorWhileOverrideParameterUndefined": "The provided metadata file '%s'  is missing metadata of parameter '%s'"
+    "ErrorWhileOverrideParameterUndefined": "The provided metadata file '%s'  is missing metadata of parameter '%s'",
+    "StartingWhatIf": "Starting what-if analysis.",
+    "WhatIfSucceeded": "What-if analysis completed successfully.",
+    "WhatIfFailed": "What-if analysis failed.",
+    "WhatIfVariablesSet": "What-if result variables set with prefix: %s"
   }
 }
